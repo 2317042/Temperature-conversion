@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Temperature Conversion & Timer</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 30px; max-width: 600px; }
+    h1 { color: #2c3e50; }
+    label { display: block; margin-top: 12px; }
+    input, select, button { margin-top: 6px; padding: 6px; }
+    #timer { font-size: 1.5em; margin-top: 12px; }
+    #result { margin-top: 12px; padding: 10px; border-radius: 6px; background: #eef9ef; }
+  </style>
+</head>
+<body>
+  <h1>Temperature Converter + Timer</h1>
+
+  <h2>Temperature Conversion</h2>
+  <label>Value:
+    <input type="number" id="value" />
+  </label>
+  <label>From:
+    <select id="from">
+      <option value="C">Celsius</option>
+      <option value="F">Fahrenheit</option>
+      <option value="K">Kelvin</option>
+    </select>
+  </label>
+  <label>To:
+    <select id="to">
+      <option value="C">Celsius</option>
+      <option value="F">Fahrenheit</option>
+      <option value="K">Kelvin</option>
+    </select>
+  </label>
+  <button onclick="convert()">Convert</button>
+  <div id="result"></div>
+
+  <h2>Timer</h2>
+  <div id="timer">00:00:00</div>
+  <button onclick="startTimer()">Start</button>
+  <button onclick="stopTimer()">Stop</button>
+  <button onclick="resetTimer()">Reset</button>
+
+<script>
+let timerInterval = null;
+let totalSeconds = 0;
+
+function startTimer() {
+  if (timerInterval) return;
+  timerInterval = setInterval(() => {
+    totalSeconds++;
+    document.getElementById('timer').innerText = formatTime(totalSeconds);
+  }, 1000);
+}
+
+function stopTimer() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+}
+
+function resetTimer() {
+  stopTimer();
+  totalSeconds = 0;
+  document.getElementById('timer').innerText = "00:00:00";
+}
+
+function formatTime(sec) {
+  const h = String(Math.floor(sec/3600)).padStart(2,'0');
+  const m = String(Math.floor((sec%3600)/60)).padStart(2,'0');
+  const s = String(sec%60).padStart(2,'0');
+  return `${h}:${m}:${s}`;
+}
+
+async function convert() {
+  const value = document.getElementById('value').value;
+  const from = document.getElementById('from').value;
+  const to = document.getElementById('to').value;
+  const resDiv = document.getElementById('result');
+
+  const res = await fetch("/api/convert", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({value, from, to})
+  });
+  const data = await res.json();
+  if(data.error){
+    resDiv.innerText = "Error: " + data.error;
+  } else {
+    resDiv.innerText = `${value} ${from} = ${data.result} ${to}`;
+  }
+}
+</script>
+</body>
+</html>
